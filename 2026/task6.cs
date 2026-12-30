@@ -64,5 +64,91 @@ int PeelTheOnion(SortedDictionary<int, HashSet<int>> map)
   return map.First().Key;
 }
 
+// Solution
+// PopulateTheDictionary(cableConnections, cableMap);
+// Console.WriteLine(PeelTheOnion(cableMap));
+
+
+// PART 2
+
+// Now we populate the dictionary once again to know the connections
+// Then we find any corner of the square and it will be ours (0,0)
+// Then we go in one direction at the edge of the square so we fill the row
+// Then we create the rest of the rows one by one by picking the unused neighbor from the first row
+
+SortedDictionary<int, (int, int)> idCoordinatesMap = new SortedDictionary<int, (int, int)>();
+
+void FillCoordinatesMap(SortedDictionary<int, (int, int)> coordMap, SortedDictionary<int, HashSet<int>> cableMap)
+{
+  // Fill the first row
+  List<int> lastRow = [];
+  int lastId = cableMap.First(item => item.Value.Count == 2).Key;
+  coordMap.Add(lastId, (0, 0));
+  lastRow.Add(lastId);
+  int nextId = cableMap[lastId].First();
+  coordMap.Add(nextId, (0, 1));
+  lastRow.Add(nextId);
+  int column = 2;
+  bool reachedCorner = false;
+
+  while (!reachedCorner)
+  {
+    foreach (var item in cableMap[nextId])
+    {
+      if (cableMap[item].Count == 2 && item != lastId)
+      {
+        coordMap.Add(item, (0, column));
+        lastRow.Add(item);
+        reachedCorner = true;
+        break;
+      }
+      else if (cableMap[item].Count < 4 && item != lastId)
+      {
+        lastId = nextId;
+        nextId = item;
+        coordMap.Add(nextId, (0, column));
+        lastRow.Add(nextId);
+        column++;
+        break;
+      }
+    }
+  }
+
+  int rowCount = cableMap.Count / coordMap.Count;
+
+  //  FILL THE REST OF THE ROWS
+  for (int row = 1; row < rowCount; row++)
+  {
+    List<int> upcomingLastRow = [];
+    int tempColumn = 0;
+
+    foreach (var lastRowID in lastRow)
+    {
+      foreach (var id in cableMap[lastRowID])
+      {
+        if (!coordMap.ContainsKey(id))
+        {
+          coordMap.Add(id, (row, tempColumn));
+          upcomingLastRow.Add(id);
+          tempColumn++;
+          break;
+        }
+      }
+    }
+
+    lastRow = upcomingLastRow;
+  }
+
+  // foreach (var item in coordMap)
+  // {
+  //   Console.WriteLine($"Key:{item.Key} Value: {item.Value}");
+  // }
+
+  Console.WriteLine(coordMap.Count == cableMap.Count);
+}
+
 PopulateTheDictionary(cableConnections, cableMap);
-Console.WriteLine(PeelTheOnion(cableMap));
+FillCoordinatesMap(idCoordinatesMap, cableMap);
+Console.WriteLine($"ID: 2026{idCoordinatesMap[2026]}");
+Console.WriteLine($"New X is X + 20: {idCoordinatesMap[2026].Item1 + 20}");
+Console.WriteLine($"New Y is 41 - col + 25 so 66 - col: {66 - idCoordinatesMap[2026].Item2}");
